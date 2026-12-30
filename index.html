@@ -18,23 +18,23 @@
   --font-title:"Gloock", "DM Serif Display", Georgia, serif;
   --font-body:"Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif;
   --brand:light-dark(var(--navy),#b9a07c);
-  --brand-ink:light-dark(var(--offwhite),var(--navy));
-  --brand-deep:light-dark(var(--navy),#101d31);
-  --sand:light-dark(#ebe5d8,#1d2534);
+  --brand-ink:light-dark(var(--offwhite),var(--eerie));
+  --brand-deep:var(--navy);
+  --sand:light-dark(#ebe5d8,#33302b);
   --sand-ink:light-dark(#6f5b3f,#cdb894);
   --gold:light-dark(#8a7253,#b9a07c);
   --side:var(--navy);
   --side-ink:var(--offwhite);
-  --bg:light-dark(var(--offwhite),#0d1726);
-  --card:light-dark(#ffffff,#15223a);
-  --ink:light-dark(var(--eerie),#eeede6);
+  --bg:light-dark(var(--offwhite),var(--eerie));
+  --card:light-dark(#ffffff,#2a292d);
+  --ink:light-dark(var(--eerie),var(--offwhite));
   --head:light-dark(var(--navy),#f5f5ed);
-  --muted:light-dark(#5e5d63,#a9adb8);
-  --line:light-dark(#e2dfd4,#263552);
+  --muted:light-dark(#5e5d63,var(--silver));
+  --line:light-dark(#e2dfd4,var(--olive));
   --ok:light-dark(#1d7d46,#5fd08f);  --ok-bg:light-dark(#e3f4ea,#12291c);
   --warn:light-dark(#8f6100,#f0c25a);--warn-bg:light-dark(#fff3d1,#2d2410);
   --bad:light-dark(#b3261e,#ff8a80); --bad-bg:light-dark(#fde7e5,#331715);
-  --neu-bg:light-dark(#eceae3,#1f2c45);
+  --neu-bg:light-dark(#eceae3,#333236);
   --radius:12px;
 }
 :root[data-theme=light]{color-scheme:light}
@@ -82,11 +82,13 @@ main{display:flex;flex-direction:column;min-height:100vh}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
 .btn:hover{border-color:var(--muted)}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#0d1726)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,var(--eerie))}
 .btn.bad{color:var(--bad)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn svg.i{width:18px;height:18px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.theme-btn{color:var(--head);flex:none}
+.theme-btn svg.i{width:20px;height:20px}
 .icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;padding:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .card h3{margin-bottom:14px}
@@ -148,7 +150,7 @@ main{display:flex;flex-direction:column;min-height:100vh}
 .pi .t{font-weight:600}
 button.link,.pi button.link{background:none;border:0;padding:0;text-align:left;font:inherit;font-weight:600;color:inherit}
 .kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(258px,1fr);gap:14px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory;align-items:start}
-.kcol{background:light-dark(#ebe7dc,#111d31);border-radius:16px;padding:12px;scroll-snap-align:start;min-height:200px;transition:background .15s}
+.kcol{background:light-dark(#ebe7dc,#262529);border-radius:16px;padding:12px;scroll-snap-align:start;min-height:200px;transition:background .15s}
 .kcol.over{background:color-mix(in srgb,var(--brand) 18%,var(--bg))}
 .kcol header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 6px 12px}
 .kcol header b{font-size:15px}
@@ -188,7 +190,7 @@ td .n{font-weight:700}
 .u.reservada{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
 .u.vencida{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
 .u.vendida{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
-:root{--blk-bg:light-dark(#e4e3e6,#262f40)}
+:root{--blk-bg:light-dark(#e4e3e6,#333236)}
 .u.bloqueada{background:repeating-linear-gradient(135deg,var(--blk-bg) 0 6px,transparent 6px 12px),var(--card);color:var(--muted)}
 .pp{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--card)}
 .u.mine{box-shadow:inset 0 0 0 2px var(--brand)}
@@ -234,7 +236,7 @@ td .n{font-weight:700}
 .doc table td,.doc table th{padding:6px 4px;border-color:#dcd8cc;color:var(--eerie)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--navy);border:1px solid var(--beaver);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:min(92vw,520px);text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
-:root{--olive-bar:light-dark(#3d3b40,#c2c2c7);--neu-bar:light-dark(#dcd8cc,#2c3a55)}
+:root{--olive-bar:light-dark(#3d3b40,#c2c2c7);--neu-bar:light-dark(#dcd8cc,var(--olive))}
 .cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(4px,1.2vw,14px);align-items:end;height:220px;border-bottom:1px solid var(--line);padding-top:22px}
 .col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;outline-offset:2px;cursor:default}
 .col i{display:block;width:min(100%,44px);background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
@@ -430,6 +432,7 @@ table.eg tbody tr{cursor:default}
         <span class="av" id="whoAv"></span>
         <select id="perfil" aria-label="Ver o CRM como"></select>
       </div>
+      <button class="icon-btn theme-btn" id="themeBtn" data-act="tema" aria-label="Tema escuro" title="Tema escuro"><svg class="i"><use href="#i-moon"/></svg></button>
       <button class="btn pri newl" data-act="newlead" aria-label="Novo lead"><svg class="i"><use href="#i-plus"/></svg><span>Novo lead</span></button>
     </header>
     <div class="view" id="view"><p class="muted">Carregando o CRM…</p></div>
@@ -448,6 +451,8 @@ table.eg tbody tr{cursor:default}
   <symbol id="i-prop" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
   <symbol id="i-rel" viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="13" width="3" height="5"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
@@ -482,6 +487,11 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const T0=new Date();T0.setHours(0,0,0,0);
 const TODAY=iso(T0);
 const DEMO=window.__DEMO||null;
+const TEMA_KEY='bouw-crm-tema';
+function temaAtual(){const t=document.documentElement.dataset.theme;if(t==='light'||t==='dark')return t;return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function setTema(t,salvar){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;if(salvar){try{t?localStorage.setItem(TEMA_KEY,t):localStorage.removeItem(TEMA_KEY)}catch(e){}}
+  const b=document.getElementById('themeBtn');if(b){const esc=temaAtual()==='dark';b.innerHTML=`<svg class="i"><use href="#i-${esc?'sun':'moon'}"/></svg>`;const l=esc?'Tema claro':'Tema escuro';b.setAttribute('aria-label',l);b.title=l}}
+try{setTema(localStorage.getItem(TEMA_KEY)||null,false)}catch(e){setTema(null,false)}
 const addD=n=>{const d=new Date(T0);d.setDate(d.getDate()+n);return iso(d)};
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dd=s=>Math.round((parse(s)-T0)/864e5);
@@ -2560,6 +2570,7 @@ document.addEventListener('click',async ev=>{
     case 'compay':{const pg=S.comPg||(S.comPg={});if(pg[id])delete pg[id];else pg[id]={data:TODAY,por:ME()};commit();toast(pg[id]?'Comissão marcada como paga.':'Pagamento desfeito.');break}
     case 'reppdf':openRepPdf();break;
     case 'limpar':ask('Tirar os dados de exemplo?','Saem só os clientes, propostas, imobiliárias, eventos e vendas fictícios. O que veio das planilhas da Bouw e o que foi cadastrado no teste fica.','Tirar exemplos',()=>{removeExamples(S);ui.imp=null;save();render();toast('Dados de exemplo removidos. Ficou só o que é da Bouw.')});break;
+    case 'tema':setTema(temaAtual()==='dark'?'light':'dark',true);break;
     case 'reset':ask('Restaurar os dados de exemplo?','Tudo o que foi testado neste navegador some, e o protótipo volta ao começo.','Restaurar',()=>{const u=S.user;S=seed();S.user=u;ui.imp=null;save();render();toast('Dados de exemplo restaurados.')});break;
     case 'askok':{const fn=ui.askFn;ui.askFn=null;closeSheet();fn&&fn();break}
     case 'copytpl':navigator.clipboard.writeText(IMDL[id].join(';')).then(()=>toast('Títulos copiados. Cole na primeira linha da planilha.'),()=>toast('Não consegui copiar neste navegador.'));break;
@@ -2672,6 +2683,8 @@ if(!S.imps)S.imps=[];
 if(!S.exMig&&!S.limpo)markExamples(S);
 if(!S.trMig){S.trMig=1;(S.imobs||[]).forEach(i=>{if(i.treino&&!i.corretores.some(c=>c.treino))i.corretores.forEach(c=>c.treino=i.treino)});if(!(S.ev||[]).some(e=>e.tipo==='treino')){const lit=(S.imobs||[]).filter(i=>/Guaratuba|Matinhos/.test(i.cidade||''));const conv=lit.flatMap(i=>i.corretores.map(c=>c.id));(S.ev=S.ev||[]).push({id:'E'+(++S.seq),tipo:'treino',titulo:'Pé na Areia para as imobiliárias do litoral',emps:['e5','e3'],emp:'e5',data:addD(5),hora:'19:00',fim:'21:00',local:'Plantão Bouw em Guaratuba',link:null,corretor:'g',material:'Tabela de pré-venda, plantas e regras de comissão',imobs:lit.map(i=>i.id),conv,conf:conv.filter((_,k)=>k%2===0),pres:[],status:'agendada'})}}if(!S.transf)S.transf=[];if(!S.comPg)S.comPg={};if(!S.ev)S.ev=[];if(!S.precos)S.precos=[];
 if(DEMO&&DEMO.ate&&TODAY>DEMO.ate){document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#081226;color:#f5f5ed;font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center"><div style="max-width:460px"><div style="font-size:13px;letter-spacing:.2em;color:#7dd3fc;margin-bottom:14px">VINCE SOLUTIONS</div><h1 style="font-size:26px;margin:0 0 12px">Período de demonstração encerrado</h1><p style="color:#b7c2d4;line-height:1.5;margin:0">A demonstração do CRM Bouw ficou disponível até ${fdl(DEMO.ate)}. Para continuar, fale com a Vince Solutions.</p></div></div>`;throw new Error('demo encerrada')}
+setTema(document.documentElement.dataset.theme||null,false);
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTema(document.documentElement.dataset.theme||null,false))}catch(e){}
 save();route();
 setInterval(()=>{if(!ui.open){const b=JSON.stringify(S.dist.length);checkSLA();if(JSON.stringify(S.dist.length)!==b){save();render()}}},60000);
 }
