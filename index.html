@@ -89,6 +89,12 @@ main{display:flex;flex-direction:column;min-height:100vh}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .theme-btn{color:var(--head);flex:none}
 .theme-btn svg.i{width:20px;height:20px}
+.ofr{display:grid;gap:10px}
+.ofg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ofg .dimg svg,.ofg .dimg img{height:170px}
+@media (max-width:560px){.ofg{grid-template-columns:1fr}}
+.ofm{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}
+.ofp svg,.ofp img{width:96px;height:72px;object-fit:contain;background:#fbfaf6;border-radius:6px;display:block}
 .icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;padding:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .card h3{margin-bottom:14px}
@@ -1327,7 +1333,7 @@ function openProp(id){
   const vers=[...p.ver].reverse();
   openSheet(`<div class="ph"><div><h2>Proposta ${esc(p.id)}</h2><div class="row" style="margin-top:8px">${propChip(c.status)}<button class="chip br" data-act="lead" data-id="${l.id}" style="border:0">${esc(l.nome)}</button>${l.imob?`<span class="chip">${esc(parcName(l))}</span>`:''}</div></div><button class="icon-btn" data-act="close" aria-label="Fechar" data-first>${ic('x')}</button></div>
   <div class="pb">
-    <div class="card sec" style="padding:16px"><b>${esc(unitName(u))}</b><span class="small muted">${u.area} m² · ${u.suites} suítes · ${u.vagas} vagas · valor de tabela ${brl(u.valor)}</span></div>
+    <div class="card sec" style="padding:16px">${ofertaMini(u)}<div class="row"><button class="btn sm" data-act="unit" data-id="${u.id}">Ver unidade no espelho</button></div></div>
     ${c.status==='aguardando'?`<div class="pi" style="background:var(--warn-bg);border-color:transparent"><div><div class="t" style="color:var(--warn)">Desconto de ${pct(c.desc)} acima do limite de ${LIMITE}%. Quem aprova: ${c.desc>ALC().desc?'CEO':'gerência'}</div><div class="small muted">Pedido por ${esc(P(c.autor).nome)} em ${fd(c.data)}</div></div>${canApproveDesc(c.desc)?`<div class="row"><button class="btn sm ok" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button><button class="btn sm bad" data-act="reject" data-id="${p.id}">Recusar</button></div>`:`<span class="small">Aguardando ${whoDesc(c.desc)}${c.desc>ALC().desc?` (acima de ${ALC().desc}%)`:''}</span>`}</div>`:''}
     <div class="row">
       ${c.status==='pronta'?`<button class="btn pri" data-act="send" data-id="${p.id}">Marcar como enviada</button>`:''}
@@ -1352,6 +1358,7 @@ function openPropForm(leadId,propId){
   openSheet(`<div class="ph"><div><h2>${p?'Nova versão da proposta':'Nova proposta'}</h2><p class="small muted" style="margin-top:6px">${esc(l.nome)}${l.imob?' · '+esc(parcName(l)):''}</p></div><button class="icon-btn" data-act="close" aria-label="Fechar">${ic('x')}</button></div>
   <form class="pb f" data-form="prop" data-lead="${leadId}" data-prop="${propId||''}">
     <label>Unidade<select name="unit" id="pfUnit" ${p?'disabled':''}>${opts.map(u=>`<option value="${u.id}" data-v="${u.valor}" ${u0&&u.id===u0.id?'selected':''}>${esc(unitName(u))} · ${mi(u.valor)}${u.status==='reservada'?' · reservada':''}</option>`).join('')}</select></label>
+    <div id="pfOfr">${ofertaMini(u0)}</div>
     <div class="two"><label>Valor de tabela<input id="pfTab" value="${u0?brl(u0.valor):''}" disabled></label><label>Valor proposto (R$)<input name="valor" id="pfVal" inputmode="numeric" value="${def?def.valor:(u0?u0.valor:'')}" required data-first></label></div>
     <details class="trk" ${def?.permuta?'open':''}><summary>Permuta (o cliente dá um imóvel como parte do pagamento)</summary><div class="two" style="margin-top:10px"><label>Imóvel oferecido<input name="pdesc" id="pfPd" value="${esc(def?.permuta?.desc||'')}" placeholder="Ex.: apartamento de 3 quartos no Batel"></label><label>Valor avaliado (R$)<input name="pval" id="pfPv" inputmode="numeric" value="${def?.permuta?.valor||''}"></label></div></details>
     <div class="two"><label>Forma de pagamento do saldo<select name="forma" id="pfForma">${['Direto com a construtora','Financiamento bancário','À vista'].map(f=>`<option ${def&&def.forma===f?'selected':''}>${f}</option>`).join('')}</select></label><label>Entrada (% do saldo)<input name="entrada" id="pfEnt" type="number" min="0" max="100" value="${def?def.entrada:40}"></label></div>
@@ -1373,8 +1380,32 @@ function openPropForm(leadId,propId){
     info.style.background=d>LIMITE?'var(--warn-bg)':'var(--ok-bg)';info.style.borderColor='transparent';
   };
   ['#pfUnit','#pfVal','#pfEnt','#pfParc','#pfForma','#pfPv'].forEach(s=>$(s).addEventListener('input',upd));
-  $('#pfUnit').addEventListener('change',()=>{const v=$('#pfUnit').selectedOptions[0].dataset.v;$('#pfVal').value=v;upd()});
+  $('#pfUnit').addEventListener('change',()=>{const v=$('#pfUnit').selectedOptions[0].dataset.v;$('#pfVal').value=v;$('#pfOfr').innerHTML=ofertaMini(U($('#pfUnit').value));upd()});
   upd();
+}
+function ofertaKV(u){
+  const e=EM(u.emp),I=uinfo(u);
+  const rows=[['Empreendimento',e.nome],['Localização',e.local||e.praca],['Situação da obra',e.sit||'Não informada']];
+  if(e.sit!=='Pronto'&&!e.vendido)rows.push(['Previsão de entrega',e.entrega||'A informar']);
+  rows.push(['Código da unidade',I.codigo],['Unidade',I.titulo],[e.tipo==='casas'?'Implantação':'Torre',I.torre],[e.tipo==='casas'?'Pavimentos':'Andar',I.andarTxt],['Vista',I.vista],['Área privativa',u.area+' m²']);
+  if(u.areaTotal)rows.push(['Área total',u.areaTotal+' m²']);
+  rows.push(['Suítes',String(u.suites)],['Vagas de garagem',String(u.vagas)]);
+  if(u.tipologia)rows.push(['Tipologia',u.tipologia]);
+  return rows;
+}
+function ofertaDoc(u){
+  const e=EM(u.emp),dif=difOf(e).filter(x=>x&&x!==e.sit);
+  const rows=ofertaKV(u);
+  return `<div class="ofr"><h3 style="font-size:18px;color:var(--navy)">Imóvel ofertado</h3>
+    <div class="ofg"><div class="dimg">${(e.fotos||[])[0]?imgOrSvg(e.fotos[0].src,e.nome):scene(e,'living')}</div><div class="dimg plan2">${u.planta?imgOrSvg(u.planta,'Planta da unidade'):planta(u)}</div></div>
+    <p style="font-size:11px;color:#888;margin-top:-6px">Foto do empreendimento e planta da unidade ${esc(uinfo(u).codigo)}${u.planta?'':' (planta ilustrativa)'}</p>
+    <table><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${esc(v)}</td></tr>`).join('')}</tbody></table>
+    ${dif.length?`<p style="font-size:13px"><b>Diferenciais:</b> ${dif.map(esc).join(' · ')}</p>`:''}</div>`;
+}
+function ofertaMini(u){
+  if(!u)return '';
+  const e=EM(u.emp),I=uinfo(u);
+  return `<div class="ofm"><div class="ofp">${u.planta?imgOrSvg(u.planta,'Planta'):planta(u)}</div><div><b>${esc(e.nome)} · ${esc(I.titulo)}</b><div class="small muted">${esc(I.codigo)} · ${esc(I.torre)} · ${esc(I.andarTxt)} · ${esc(I.vista)}</div><div class="small">${u.area} m² privativos · ${u.suites} suítes · ${u.vagas} vagas · ${esc(e.local||e.praca)} · ${esc(e.sit||'')}${e.sit!=='Pronto'&&!e.vendido?' · entrega '+esc(e.entrega||'a informar'):''}</div><div class="small muted">Valor de tabela ${brl(u.valor)}</div></div></div>`;
 }
 function openPdf(id){
   const p=PR(id),l=LD(p.lead),u=U(p.unit),v=cur(p),e=EM(u.emp);
@@ -1382,7 +1413,9 @@ function openPdf(id){
   openSheet(`<div class="ph"><div><h2>PDF da proposta</h2><p class="small muted" style="margin-top:6px">No sistema final, este documento sai em PDF com a identidade da Bouw, pronto para enviar ou imprimir.</p></div><button class="icon-btn" data-act="close" aria-label="Fechar" data-first>${ic('x')}</button></div>
   <div class="pb"><div class="doc">
     <div class="spread">${LOGO_FULL}<span style="font-size:12px;color:#666">Proposta ${esc(p.id)} · versão ${v.v}<br>${fdl(v.data)}</span></div>
-    <div><b>Cliente:</b> ${esc(l.nome)}${l.imob?`<br><b>Imobiliária parceira:</b> ${esc(parcName(l))}`:''}<br><b>Empreendimento:</b> ${esc(e.nome)}, ${esc(e.local)}<br><b>Unidade:</b> ${esc(uLabel(u))} · ${u.area} m² privativos · ${u.suites} suítes · ${u.vagas} vagas</div>
+    <div><b>Cliente:</b> ${esc(l.nome)}${l.imob?`<br><b>Imobiliária parceira:</b> ${esc(parcName(l))}`:''}${l.tel?`<br><b>Telefone:</b> ${esc(l.tel)}`:''}${l.email?` · <b>E-mail:</b> ${esc(l.email)}`:''}${l.cpf?`<br><b>CPF:</b> ${esc(l.cpf)}`:''}</div>
+    ${ofertaDoc(u)}
+    <h3 style="font-size:18px;color:var(--navy)">Condições comerciais</h3>
     <table><tbody><tr><td>Valor de tabela</td><td style="text-align:right">${brl(v.tabela)}</td></tr><tr><td>Condição especial</td><td style="text-align:right">- ${brl(v.tabela-v.valor)}</td></tr><tr><td><b>Valor da proposta</b></td><td style="text-align:right"><b>${brl(v.valor)}</b></td></tr>
     ${v.permuta?`<tr><td>Permuta: ${esc(v.permuta.desc)}</td><td style="text-align:right">- ${brl(v.permuta.valor)}</td></tr><tr><td><b>Saldo em dinheiro</b></td><td style="text-align:right"><b>${brl(din)}</b></td></tr>`:''}
     ${v.forma==='À vista'||v.forma==='Não informada'?`<tr><td>Pagamento do saldo</td><td style="text-align:right">${v.forma==='À vista'?'À vista':'A definir'}</td></tr>`:`<tr><td>Entrada (${v.entrada}%)</td><td style="text-align:right">${brl(ent)}</td></tr><tr><td>${v.forma==='Financiamento bancário'?'Saldo por financiamento bancário':v.parcelas+' parcelas mensais corrigidas pelo INCC'}</td><td style="text-align:right">${v.forma==='Financiamento bancário'?brl(din-ent):brl((din-ent)/v.parcelas)}</td></tr>`}
@@ -1398,6 +1431,7 @@ const pendPrice=uid=>(S.precos||[]).find(x=>x.unit===uid&&x.status==='pendente')
 const isU=()=>S.user==='u';
 const canEditEmp=()=>isU()||isCEO()||(isGer()&&ALC().empGer);
 const SIG={e1:'GRT',e2:'SUB',e3:'AQU',e4:'LAV',e5:'PNA',e6:'WAV',e7:'CAR',e8:'WID'};
+function difOf(e){return (e.difEd?e.dif:(DIF[e.id]||e.dif))||[]}
 function uinfo(u){
   const e=EM(u.emp);
   const torre=u.torre||{torre:'Torre única',torre2:'Torre única',mar:'Torre única',casas:'Condomínio'}[e.tipo]||'Torre única';
@@ -1446,9 +1480,9 @@ function vEmp(){
   const detail=`<div class="card ed"><div class="edg">${gallery(e)}<div class="edi">
     <div class="spread"><h2>${esc(e.nome)}</h2>${e.vendido?'<span class="chip ok">100% vendido</span>':e.aberto===false?'<span class="chip bad">Fechado para venda</span>':'<span class="chip ok">Aberto para venda</span>'}</div>
     <p class="muted" style="margin-top:6px">${esc(e.local)} · ${esc(e.tip)} · ${esc(e.sit||'')}</p>
-    <div class="kv" style="margin:14px 0">${!isU()&&!isS()?`<div><span>Comissão do corretor</span><b>${pct(COMC().emp[e.id]||0)}</b></div>`:''}<div><span>Unidades</span><b>${e.units.length}</b></div>${e.torres>1?`<div><span>Torres</span><b>${e.torres}</b></div>`:''}<div><span>Livres</span><b>${c.livre}</b></div><div><span>Áreas</span><b>${areas.length?Math.min(...areas)+' a '+Math.max(...areas)+' m²':'–'}</b></div><div><span>Vagas</span><b>${e.vagas||e.units[0]?.vagas||'–'}</b></div>${e.vendido?`<div><span>Compradores na carteira</span><b>${e.units.filter(u=>u.comprador).length}</b></div>`:''}</div>
-    <div class="row" style="gap:6px">${(DIF[e.id]||e.dif||[]).map(d=>`<span class="chip">${esc(d)}</span>`).join('')}${e.imp?'<span class="chip warn">Criado pela importação: complete os dados</span>':''}</div>
-    ${canEditEmp()?`<div class="row" style="margin-top:16px"><label class="btn sm">${ic('plus')}Adicionar fotos<input type="file" accept="image/*" multiple data-up="emp|${e.id}" hidden></label>${e.vendido?'':`<label class="ck" style="max-width:300px"><input type="checkbox" id="empOpen" data-id="${e.id}" ${e.aberto===false?'':'checked'}><span>Aberto para venda</span></label>`}</div><p class="tiny muted" style="margin-top:6px">As fotos ficam só neste navegador no protótipo. No sistema final ficam guardadas no servidor.</p>`:''}
+    <div class="kv" style="margin:14px 0">${!isU()&&!isS()?`<div><span>Comissão do corretor</span><b>${pct(COMC().emp[e.id]||0)}</b></div>`:''}<div><span>Unidades</span><b>${e.units.length}</b></div>${e.torres>1?`<div><span>Torres</span><b>${e.torres}</b></div>`:''}<div><span>Livres</span><b>${c.livre}</b></div><div><span>Áreas</span><b>${areas.length?Math.min(...areas)+' a '+Math.max(...areas)+' m²':'–'}</b></div><div><span>Vagas</span><b>${e.vagas||e.units[0]?.vagas||'–'}</b></div>${!e.vendido&&e.sit!=='Pronto'?`<div><span>Previsão de entrega</span><b>${esc(e.entrega||'A informar')}</b></div>`:''}${e.vendido?`<div><span>Compradores na carteira</span><b>${e.units.filter(u=>u.comprador).length}</b></div>`:''}</div>
+    <div class="row" style="gap:6px">${difOf(e).map(d=>`<span class="chip">${esc(d)}</span>`).join('')}${e.imp?'<span class="chip warn">Criado pela importação: complete os dados</span>':''}</div>
+    ${canEditEmp()?`<div class="row" style="margin-top:16px"><button class="btn sm" data-act="empedit" data-id="${e.id}">${ic('gear')}Editar dados</button><label class="btn sm">${ic('plus')}Adicionar fotos<input type="file" accept="image/*" multiple data-up="emp|${e.id}" hidden></label>${e.vendido?'':`<label class="ck" style="max-width:300px"><input type="checkbox" id="empOpen" data-id="${e.id}" ${e.aberto===false?'':'checked'}><span>Aberto para venda</span></label>`}</div><p class="tiny muted" style="margin-top:6px">As fotos ficam só neste navegador no protótipo. No sistema final ficam guardadas no servidor.</p>`:''}
   </div></div></div>`;
   const tab=ui.empTab||'cat';
   const fs=ui.cSt||'';
@@ -1464,12 +1498,23 @@ function vEmp(){
   ${e.aberto===false&&!e.vendido?'<div class="pi" style="margin-top:12px;background:var(--bad-bg);border-color:transparent"><span class="t" style="color:var(--bad)">Fechado para venda: as unidades não aparecem para novas propostas.</span></div>':''}
   ${!e.units.length?'<p class="empty">Nenhuma unidade cadastrada ainda.</p>':tab==='cat'?catalog:mirrorCard}</div>`};
 }
+function openEmpEdit(id){
+  const e=EM(id);ui.open={t:'empedit',id};
+  openSheet(`<div class="ph"><div><h2>Dados do empreendimento</h2><p class="small muted" style="margin-top:6px">Aparecem na ficha da unidade e no PDF da proposta.</p></div><button class="icon-btn" data-act="close" aria-label="Fechar">${ic('x')}</button></div>
+  <form class="pb f" data-form="empedit" data-id="${e.id}">
+    <div class="two"><label>Cidade ou bairro<input name="local" value="${esc(e.local||'')}" data-first></label><label>Situação<select name="sit">${['Pré-venda','Lançamento','Em obras','Pronto','Vendido'].map(x=>`<option ${e.sit===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    <label>Previsão de entrega<input name="entrega" value="${esc(e.entrega||'')}" placeholder="Ex.: dezembro de 2028"></label>
+    <label>Diferenciais, separados por vírgula<input name="dif" value="${esc(difOf(e).join(', '))}"></label>
+    <div class="spread"><span class="tiny muted">Alterado por ${esc(P(ME()).nome)}</span><button class="btn pri">Salvar</button></div>
+  </form>`,true);
+}
 function openNewEmp(){
   ui.open={t:'newemp'};
   openSheet(`<div class="ph"><div><h2>Novo empreendimento</h2><p class="small muted" style="margin-top:6px">Gera as torres e as unidades. Depois dá para ajustar cada unidade, ou importar a tabela de vendas.</p></div><button class="icon-btn" data-act="close" aria-label="Fechar">${ic('x')}</button></div>
   <form class="pb f" data-form="newemp">
     <div class="two"><label>Nome<input name="nome" required data-first placeholder="Ex.: Pé na Areia"></label><label>Praça<select name="praca"><option>Curitiba</option><option>Litoral</option><option>Entregues</option></select></label></div>
     <div class="two"><label>Cidade ou bairro<input name="local" placeholder="Ex.: Guaratuba"></label><label>Situação<select name="sit"><option>Pré-venda</option><option>Lançamento</option><option>Em obras</option><option>Pronto</option><option>Vendido</option></select></label></div>
+    <label>Previsão de entrega (opcional)<input name="entrega" placeholder="Ex.: dezembro de 2028"></label>
     <div class="two"><label>Tipo<select name="tipo"><option value="torre">Prédio</option><option value="torre2">Prédio alto</option><option value="mar">Frente mar</option><option value="casas">Casas</option></select></label><label>Torres<input name="torres" type="number" min="1" max="6" value="1"></label></div>
     <div class="two"><label>Andares por torre<input name="andares" type="number" min="1" max="60" value="10"></label><label>Unidades por andar<input name="porAndar" type="number" min="1" max="12" value="2"></label></div>
     <div class="two"><label>Área (m²)<input name="area" type="number" min="20" value="180"></label><label>Suítes<input name="suites" type="number" min="1" max="8" value="3"></label><label>Vagas<input name="vagas" type="number" min="0" max="10" value="2"></label></div>
@@ -1483,7 +1528,7 @@ function mkEmp(o){
   const nf=casa?1:(o.andares===0?0:(+o.andares||1)),np=o.porAndar===0?0:(+o.porAndar||1);
   for(let t=1;t<=torres;t++){const tn=torres>1?'Torre '+String.fromCharCode(64+t):null;for(let f=nf;f>=1;f--)for(let n=1;n<=np;n++){
     units.push({id:`${id}-${t}-${f}${pad(n)}`,emp:id,andar:f,torre:tn,label:casa?`Casa ${(t-1)*np+n}`:`${f}0${n}`,area:+o.area||150,suites:+o.suites||3,vagas:+o.vagas||2,valor:Math.round(((+o.base||1e6)+(f-1)*(+o.step||0))/1e4)*1e4,status:o.sit==='Vendido'?'vendida':'livre',lead:null,prazo:null,venda:null})}}
-  const e={id,nome:o.nome,praca:o.praca||'Curitiba',local:o.local||o.praca||'',sit:o.sit||'Em obras',vendido:o.sit==='Vendido'?1:0,tipo:o.tipo||'torre',andares:+o.andares||1,porAndar:+o.porAndar||1,suites:+o.suites||3,area:[+o.area||0,+o.area||0],vagas:+o.vagas||2,base:+o.base||0,step:+o.step||0,tip:o.tip||(o.sit||''),torres,units,aberto:o.sit!=='Vendido',dif:o.dif||[],imp:o.imp||null};
+  const e={id,nome:o.nome,praca:o.praca||'Curitiba',local:o.local||o.praca||'',sit:o.sit||'Em obras',vendido:o.sit==='Vendido'?1:0,tipo:o.tipo||'torre',andares:+o.andares||1,porAndar:+o.porAndar||1,suites:+o.suites||3,area:[+o.area||0,+o.area||0],vagas:+o.vagas||2,base:+o.base||0,step:+o.step||0,tip:o.tip||(o.sit||''),torres,units,aberto:o.sit!=='Vendido',dif:o.dif||[],imp:o.imp||null,entrega:o.entrega||''};
   S.emps.splice(S.emps.findIndex(x=>x.outros),0,e);
   COMC().emp[id]=COMC().emp[id]??4;COMC().parc[id]=COMC().parc[id]??2;
   return e;
@@ -1500,7 +1545,7 @@ function openShare(uid){
     <div><h2 style="font-size:26px">${esc(e.nome)} · ${esc(I.titulo)}</h2><p style="color:#555;margin-top:4px">${esc(e.local)} · ${esc(I.torre)} · ${esc(I.andarTxt)} · ${esc(I.vista)}</p></div>
     <table><tbody><tr><td>Área privativa</td><td style="text-align:right">${u.area} m²</td></tr><tr><td>Suítes</td><td style="text-align:right">${u.suites}</td></tr><tr><td>Vagas</td><td style="text-align:right">${u.vagas}</td></tr><tr><td><b>Valor</b></td><td style="text-align:right"><b>${unitState(u)==='livre'?brl(u.valor):'Consulte o corretor'}</b></td></tr></tbody></table>
     <div class="dimg plan2">${u.planta?imgOrSvg(u.planta,'Planta'):planta(u)}</div>
-    <p style="font-size:13px"><b>Diferenciais:</b> ${(DIF[e.id]||e.dif||[]).join(' · ')}</p>
+    <p style="font-size:13px"><b>Diferenciais:</b> ${difOf(e).join(' · ')}</p>
     <p style="font-size:13px"><b>Seu corretor:</b> ${esc(me.nome)} · ${tel}</p>
     <p style="font-size:11px;color:#888">Imagens ilustrativas e dados fictícios de exemplo. Valores sujeitos a alteração sem aviso.</p>
   </div>
@@ -2532,6 +2577,7 @@ document.addEventListener('click',async ev=>{
     case 'emp':ui.empSel=id;if(t.dataset.go){location.hash='empreendimentos'}else{render();setTimeout(()=>document.querySelector('.ed')?.scrollIntoView({behavior:'smooth',block:'start'}),30)}break;
     case 'etab':ui.empTab=id;render();break;
     case 'newemp':openNewEmp();break;
+    case 'empedit':openEmpEdit(id);break;
     case 'unit':openUnit(id);break;
     case 'share':openShare(id);break;
     case 'copyshare':{const u=U(id),e=EM(u.emp),I2=uinfo(u);const txt=`${e.nome} · ${I2.titulo}\n${e.local} · ${u.area} m² · ${u.suites} suítes · ${u.vagas} vagas · ${I2.vista}\n${unitState(u)==='livre'?brl(u.valor):'Consulte o corretor'}\n${P(ME()).nome} · Construtora Bouw`;try{await navigator.clipboard.writeText(txt);toast('Texto copiado. Cole no WhatsApp do cliente.')}catch(e){toast('Não consegui copiar neste navegador.')}break}
@@ -2607,6 +2653,7 @@ document.addEventListener('submit',ev=>{
   if(k==='price'){const u=U(id);const nv=num(o.valor);if(!nv||nv===u.valor){toast('Informe um valor diferente do atual.');return}const v=(nv-u.valor)/u.valor*100;const x={id:'V'+(++S.seq),unit:id,de:u.valor,para:nv,por:ME(),quando:TODAY,status:'pendente',motivo:o.mot||''};S.precos.push(x);
     if(isG()&&canApprovePrice(v)){x.status='aprovado';x.decPor=ME();x.decEm=TODAY;u.valor=nv;toast('Novo valor aplicado.')}else toast(`Pedido enviado. Vale depois que ${whoPrice(v)} validar.`);addLog(`pediu novo valor para ${unitName(u)}`,null);commit();openUnit(id);return}
   if(k==='shared'){const l=LD(o.lead);const u=U(id);l.trat.push({data:TODAY,hora:nowH(),canal:'WhatsApp',texto:`Ficha de ${unitName(u)} enviada ao cliente.`,autor:ME()});commit();toast(`Envio registrado no histórico de ${l.nome}.`);return}
+  if(k==='empedit'){const e=EM(f.dataset.id);e.local=String(o.local||'').trim()||e.local;if(o.sit){e.sit=o.sit;if(o.sit==='Vendido'){e.vendido=1}}e.entrega=String(o.entrega||'').trim();const d=String(o.dif||'').split(',').map(s=>s.trim()).filter(Boolean);e.dif=d;e.difEd=1;addLog(`atualizou os dados do empreendimento ${e.nome}`,null);closeSheet();commit();return}
   if(k==='newemp'){const e=mkEmp({...o,dif:String(o.dif||'').split(',').map(s=>s.trim()).filter(Boolean),base:num(o.base),step:num(o.step)});ui.empSel=e.id;addLog(`cadastrou o empreendimento ${e.nome}`,null);closeSheet();if(ui.view!=='empreendimentos')location.hash='empreendimentos';commit();toast(`${e.nome} criado com ${e.units.length} unidades.`);return}
   if(k==='newimob'){const mk=()=>{const i=mkImob({...o,corr:String(o.corr||'').split(',').map(s=>s.trim()).filter(Boolean)});addLog(`cadastrou a imobiliária ${i.nome}`,null);commit();openImob(i.id);toast('Imobiliária cadastrada.')};const ex=findImob(o.nome);if(ex)ask('Já existe uma imobiliária parecida',`${ex.nome} já está cadastrada. Cadastrar ${o.nome} mesmo assim?`,'Cadastrar mesmo assim',mk);else mk();return}
   if(k==='imobedit'){const i=IMB(id);Object.assign(i,{nome:o.nome.trim(),cidade:o.cidade,coord:o.coord||null,ger:o.ger||null,treino:o.treino||null});commit();openImob(id);toast('Dados salvos.');return}
